@@ -5,7 +5,7 @@ import PageLayout from './components/layout/PageLayout';
 import AnalysisControls from './components/analysis/AnalysisControls';
 import AnalysisResult from './components/analysis/AnalysisResult';
 import { QueueItem } from './components/analysis/QueuePanel';
-import { parseGitHubUrl } from './utils/github';
+import { parseGitHubUrl, fetchRepoContext, getCachedAnalysis, setCachedAnalysis } from './utils/github';
 
 const SYSTEM_PROMPT = `Eres un arquitecto de software senior y analista de proyectos digitales con experiencia en:
 
@@ -170,6 +170,24 @@ export default function App() {
       onStep('🔐 Usando token de autenticación de GitHub para bypass de límites...');
     }
 
+    // Fetch enriched repo context (stars, forks, README, SHA, etc.)
+    onStep('📊 Obteniendo contexto enriquecido del repositorio (metadata, README, SHA)...');
+    const repoContext = await fetchRepoContext(url, githubToken.trim() || undefined).catch(() => null);
+
+    // Check in-memory cache by latest commit SHA
+    if (repoContext && repoContext.sha !== 'unknown') {
+      const cached = getCachedAnalysis(repoContext.repoName, repoContext.sha);
+      if (cached) {
+        onStep('⚡ SHA sin cambios — retornando análisis desde caché local...');
+        return {
+          repoName: repoContext.repoName,
+          reportText: cached,
+          analyzedFiles: ['[Resultado servido desde caché — SHA idéntico al último análisis]'],
+          analyzedFileContents: [],
+        };
+      }
+    }
+
     onStep('📡 Conectando con la API de GitHub...');
     const repoRes = await fetch(
       `https://api.github.com/repos/${repoInfo.owner}/${repoInfo.repo}`,
@@ -257,7 +275,22 @@ export default function App() {
       }
     }
 
-    const contextData = `REPOSITORIO: ${targetName}
+    // Build enriched context header from GitHub metadata
+    const contextHeader = repoContext
+      ? `CONTEXTO ENRIQUECIDO DEL REPOSITORIO:
+- Nombre: ${repoContext.repoName}
+- Estrellas: ${repoContext.stars} | Forks: ${repoContext.forks}
+- Lenguaje principal: ${repoContext.language ?? 'No especificado'}
+- Descripción: ${repoContext.description ?? 'Sin descripción'}
+- Issues abiertos: ${repoContext.openIssues}
+- Último commit SHA: ${repoContext.sha}
+${repoContext.readme ? `\nREADME (hasta 3000 chars):\n${repoContext.readme}` : ''}
+${repoContext.packageJson ? `\nPACKAGE.JSON (desde GitHub API):\n${repoContext.packageJson}` : ''}
+
+`
+      : '';
+
+    const contextData = `${contextHeader}REPOSITORIO: ${targetName}
 RAMA DEFAULT: ${branch}
 
 ESTRUCTURA COMPLETA DE ARCHIVOS DEL REPOSITORIO:
@@ -314,9 +347,16 @@ Por favor, genera el reporte siguiendo estrictamente el formato y las reglas de 
       }
     }
 
+    const reportText = response.text || 'No se pudo generar el reporte.';
+
+    // Store result in cache keyed by SHA
+    if (repoContext && repoContext.sha !== 'unknown') {
+      setCachedAnalysis(repoContext.repoName, repoContext.sha, reportText);
+    }
+
     return {
-      repoName: targetName,
-      reportText: response.text || 'No se pudo generar el reporte.',
+      repoName: repoContext?.repoName ?? targetName,
+      reportText,
       analyzedFiles: fetchedContents.map((fc) => fc.path),
       analyzedFileContents: fetchedContents,
     };
