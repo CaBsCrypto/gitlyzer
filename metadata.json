@@ -1,0 +1,5 @@
+{
+  "name": "GitHub Repo Analyst",
+  "description": "An AI-powered tool for analyzing GitHub repositories for code quality, security, and market potential.",
+  "requestFramePermissions": []
+}
