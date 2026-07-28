@@ -1,20 +1,35 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# 🔍 Gitlyzer — GitHub Repo Analyst
 
-# Run and deploy your AI Studio app
+> AI-powered analysis of any GitHub repository: code quality, security posture and market potential.
 
-This contains everything you need to run your app locally.
+<p>
+<img alt="React" src="https://img.shields.io/badge/React-61DAFB?style=flat-square&logo=react&logoColor=black">
+<img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white">
+<img alt="Gemini" src="https://img.shields.io/badge/Gemini-8E75B2?style=flat-square&logo=googlegemini&logoColor=white">
+<img alt="D3" src="https://img.shields.io/badge/D3.js-F9A03C?style=flat-square&logo=d3dotjs&logoColor=white">
+<img alt="Vite" src="https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white">
+</p>
 
-View your app in AI Studio: https://ai.studio/apps/e99ddb76-cb40-4e26-b182-c50334c85846
+**[→ Live](https://gitlyzer-opal.vercel.app)**
 
-## Run Locally
+## What it does
 
-**Prerequisites:**  Node.js
+Point it at a repository and it returns a structured read of three things most tools keep separate:
 
+- **Code quality** — structure, conventions, maintainability signals
+- **Security** — exposed patterns and risk surface
+- **Market potential** — what the project is actually for, and whether anyone needs it
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+Results are rendered as interactive charts (D3 + Recharts) rather than a wall of text.
+
+## Stack
+
+React 19 · TypeScript · Vite · Tailwind · Google Gemini (`@google/genai`) · D3 · Recharts · Express
+
+## Run it
+
+```bash
+npm install
+cp .env.example .env      # add your Gemini API key
+npm run dev
+```
