@@ -8,7 +8,11 @@
     "build": "vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "audit:status": "node scripts/audit-release.mjs",
+    "audit:release": "node scripts/audit-release.mjs --strict",
+    "test:report": "node --import tsx --test tests/report-contract.test.ts"
   },
   "dependencies": {
     "@google/genai": "^1.29.0",

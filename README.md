@@ -33,3 +33,11 @@ npm install
 cp .env.example .env      # add your Gemini API key
 npm run dev
 ```
+
+## Revisión técnica
+
+- [Mapa de flujos, hallazgos y recomendaciones](docs/AUDITORIA.md)
+- [Pruebas y protocolo de validación](docs/VALIDACION.md)
+
+La revisión trabaja con datos de prueba y no requiere credenciales. No uses una
+clave real ni un repositorio privado para ejecutar los casos de auditoría.
