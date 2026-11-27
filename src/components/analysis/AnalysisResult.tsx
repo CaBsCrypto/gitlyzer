@@ -1,17 +1,12 @@
 import { Terminal, Loader2, Code2, Download } from "lucide-react";
 import { motion } from "motion/react";
-import RepoMetricsVisualization from "../RepoMetricsVisualization";
-import RepoDependencyGraph from "../RepoDependencyGraph";
-import RepoRecommendations from "../RepoRecommendations";
 
 interface AnalysisResultProps {
   report: string | null;
   loading: boolean;
   steps: string[];
   analyzedFiles: string[];
-  analyzedFileContents: { path: string; content: string }[];
-  inputType: "url" | "code" | "queue";
-  input: string;
+  repoName: string;
 }
 
 export default function AnalysisResult({
@@ -19,15 +14,8 @@ export default function AnalysisResult({
   loading,
   steps,
   analyzedFiles,
-  analyzedFileContents,
-  inputType,
-  input,
+  repoName,
 }: AnalysisResultProps) {
-  const repoName =
-    inputType === "url"
-      ? input.replace(/https?:\/\/github\.com\//i, "").replace(/\/$/, "")
-      : "Codigo Pegado";
-
   const handleExportMarkdown = () => {
     if (!report) return;
     const date = new Date().toISOString().split("T")[0];
@@ -69,7 +57,7 @@ export default function AnalysisResult({
                   Export .md
                 </button>
                 <span className="text-xs font-mono text-emerald-400 bg-emerald-400/10 px-2 py-1 rounded">
-                  ANALYSIS COMPLETE
+                  INFORME DE MUESTRA
                 </span>
               </>
             )}
@@ -137,17 +125,13 @@ export default function AnalysisResult({
               transition={{ duration: 0.3, ease: "easeOut" }}
               className="space-y-6"
             >
-              <RepoMetricsVisualization reportText={report} />
-
-              <RepoDependencyGraph files={analyzedFileContents} repoName={repoName} />
-
-              <RepoRecommendations reportText={report} />
+              <p className="text-sm text-zinc-400">Métricas y gráficos: no evaluados. Este informe revisa una muestra, no certifica el repositorio completo.</p>
 
               {analyzedFiles.length > 0 && (
                 <div className="p-4 bg-zinc-950 border border-zinc-800 rounded-lg">
                   <div className="text-xs font-semibold text-emerald-400 mb-2 uppercase tracking-wider font-mono flex items-center gap-1.5">
                     <Code2 className="w-4 h-4" />
-                    Archivos Analizados en Profundidad ({analyzedFiles.length}):
+                    Archivos de la muestra ({analyzedFiles.length}):
                   </div>
                   <ul className="text-xs font-mono text-zinc-400 space-y-1 list-none">
                     {analyzedFiles.map((file, idx) => (

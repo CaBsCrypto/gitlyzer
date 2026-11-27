@@ -1,5 +1,6 @@
 import { Plus, Trash2, Play, Loader2, CheckCircle2, XCircle } from 'lucide-react';
 import { cn } from '../../utils/cn';
+import { parseTarget } from '../../../server/analysis-contract.mjs';
 
 export interface QueueItem {
   id: string;
@@ -14,15 +15,12 @@ interface QueuePanelProps {
   queueInput: string;
   isQueueRunning: boolean;
   loading: boolean;
-  githubToken: string;
   onQueueInputChange: (value: string) => void;
-  onGithubTokenChange: (value: string) => void;
   onAddToQueue: () => void;
   onRemoveQueueItem: (id: string) => void;
   onClearQueue: () => void;
   onRunQueue: () => void;
   onSelectQueueReport: (item: QueueItem) => void;
-  parseGitHubUrl: (url: string) => { owner: string; repo: string } | null;
 }
 
 export default function QueuePanel({
@@ -30,15 +28,12 @@ export default function QueuePanel({
   queueInput,
   isQueueRunning,
   loading,
-  githubToken,
   onQueueInputChange,
-  onGithubTokenChange,
   onAddToQueue,
   onRemoveQueueItem,
   onClearQueue,
   onRunQueue,
   onSelectQueueReport,
-  parseGitHubUrl,
 }: QueuePanelProps) {
   return (
     <div className="space-y-4">
@@ -65,19 +60,6 @@ export default function QueuePanel({
         </button>
       </div>
 
-      <div className="p-3 bg-zinc-950/50 border border-zinc-850 rounded-lg space-y-1.5">
-        <label className="text-[10px] text-zinc-500 font-mono uppercase tracking-wider block font-bold">
-          Personal Access Token (Opcional)
-        </label>
-        <input
-          type="password"
-          placeholder="ghp_xxxxxxxxxxxxxxxxxxxx"
-          value={githubToken}
-          onChange={(e) => onGithubTokenChange(e.target.value)}
-          disabled={isQueueRunning}
-          className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-1.5 text-xs text-zinc-300 placeholder:text-zinc-700 focus:outline-none focus:ring-1 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all font-mono"
-        />
-      </div>
 
       <div className="space-y-2">
         <div className="flex items-center justify-between">
@@ -109,7 +91,7 @@ export default function QueuePanel({
               const isFailed = item.status === 'failed';
               const isIdle = item.status === 'idle';
 
-              const repoParts = parseGitHubUrl(item.url);
+              const repoParts = parseTarget(item.url);
               const displayTitle = repoParts ? `${repoParts.owner}/${repoParts.repo}` : item.url;
 
               return (

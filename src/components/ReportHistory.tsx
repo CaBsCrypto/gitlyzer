@@ -9,8 +9,6 @@ export interface SavedReport {
   mode: string;
   reportText: string;
   analyzedFiles: string[];
-  originalInput?: string;
-  analyzedFileContents?: { path: string; content: string }[];
 }
 
 interface ReportHistoryProps {
@@ -34,8 +32,9 @@ export default function ReportHistory({
           Historial de Análisis
         </h2>
         <p className="text-xs text-zinc-500 font-mono leading-relaxed">
-          No hay análisis recientes guardados localmente. Realiza un análisis para guardarlo automáticamente.
+          El historial nuevo solo vive en esta pestaña.
         </p>
+        <button type="button" onClick={onClearHistory} className="text-xs text-zinc-400 underline">Borrar historial antiguo de este navegador</button>
       </div>
     );
   }
@@ -59,7 +58,7 @@ export default function ReportHistory({
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-semibold text-zinc-100 uppercase tracking-wider flex items-center gap-2">
           <History className="w-4 h-4 text-emerald-400" />
-          Historial (Últimos 5)
+          Historial de esta sesión
         </h2>
         <button
           onClick={onClearHistory}

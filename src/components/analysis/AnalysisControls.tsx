@@ -14,8 +14,8 @@ interface AnalysisControlsProps {
   onInputTypeChange: (type: 'url' | 'code' | 'queue') => void;
   input: string;
   onInputChange: (value: string) => void;
-  githubToken: string;
-  onGithubTokenChange: (value: string) => void;
+  accessCode: string;
+  onAccessCodeChange: (value: string) => void;
   modelName: ModelName;
   onModelChange: (model: ModelName) => void;
   mode: string;
@@ -45,8 +45,8 @@ export default function AnalysisControls({
   onInputTypeChange,
   input,
   onInputChange,
-  githubToken,
-  onGithubTokenChange,
+  accessCode,
+  onAccessCodeChange,
   modelName,
   onModelChange,
   mode,
@@ -75,8 +75,6 @@ export default function AnalysisControls({
         onInputTypeChange={onInputTypeChange}
         input={input}
         onInputChange={onInputChange}
-        githubToken={githubToken}
-        onGithubTokenChange={onGithubTokenChange}
         queue={queue}
         queueInput={queueInput}
         isQueueRunning={isQueueRunning}
@@ -89,6 +87,14 @@ export default function AnalysisControls({
         onSelectQueueReport={onSelectQueueReport}
       />
 
+      <label className="block text-sm text-zinc-300">
+        Código de acceso del piloto
+        <input type="password" autoComplete="off" value={accessCode}
+          onChange={(event) => onAccessCodeChange(event.target.value)}
+          className="mt-1 block w-full rounded-lg border border-zinc-700 bg-zinc-950 p-2"
+        />
+      </label>
+      <p className="text-xs text-zinc-400">Solo repos públicos o fragmentos sintéticos. La muestra se envía a Gemini. El historial nuevo solo dura esta sesión.</p>
       <ModelSelector modelName={modelName} onModelChange={onModelChange} />
 
       <ModeSelector modes={MODES} selectedMode={mode} onModeChange={onModeChange} />

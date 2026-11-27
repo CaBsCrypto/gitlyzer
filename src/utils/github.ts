@@ -50,9 +50,7 @@ export async function fetchRepoContext(
   const repoName = `${owner}/${repo}`;
 
   const headers: HeadersInit = { Accept: "application/vnd.github.v3+json" };
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const envToken = ((import.meta as any).env?.VITE_GITHUB_TOKEN as string | undefined);
-  const token = githubToken?.trim() || envToken;
+  const token = githubToken?.trim();
   if (token) {
     (headers as Record<string, string>)["Authorization"] = `token ${token}`;
   }
